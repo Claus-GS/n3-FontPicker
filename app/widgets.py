@@ -5,10 +5,10 @@ from functools import lru_cache
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageTk
 
-BG, PANEL, RAISED, HOVER, LINE = "#0e1116", "#151a21", "#212832", "#2b3440", "#2a323d"
-FG, DIM, FAINT = "#e8edf3", "#93a0ae", "#5c6875"
-ACCENT, ACCENT_HI, ON_ACCENT, SELECTED = "#ff8a3d", "#ffa261", "#1b0f05", "#33261d"
-GOOD, WARN = "#45c46b", "#f2b84b"
+BG, PANEL, RAISED, HOVER, LINE = "#1a0d22", "#26142f", "#382044", "#4c2d5b", "#4a2c57"
+FG, DIM, FAINT = "#fdf1f9", "#c3a5ce", "#8a6b96"
+ACCENT, ACCENT_HI, ON_ACCENT, SELECTED = "#ff4fa0", "#ff7dba", "#2c0419", "#521c47"
+GOOD, GOOD_BACK, WARN, PICKED = "#53e6c8", "#124a4b", "#ffdc5e", "#7046c9"
 
 
 @lru_cache(maxsize=256)
@@ -164,7 +164,7 @@ class Segments(Control):
         for v, x, sw in self.spots:
             on = v == self.value
             if on:
-                self.create_image(x, p, anchor="nw", image=rounded(sw, h - 2 * p, self.ui.px(7), HOVER if self.enabled else RAISED, PANEL))
+                self.create_image(x, p, anchor="nw", image=rounded(sw, h - 2 * p, self.ui.px(7), PICKED if self.enabled else RAISED, PANEL))
             self.create_text(x + sw // 2, h // 2, text=v, font=self.ui.font, fill=(FG if on else DIM) if self.enabled else FAINT)
 
 
@@ -291,7 +291,7 @@ class FontList(tk.Frame):
             c.create_text(u.px(18), y + u.px(17), anchor="w", text=f.name, fill=FG if on else DIM, font=u.small)
             if f == self.worn:
                 tw = u.small_bold.measure("On goggles") + u.px(14)
-                c.create_image(w - u.px(26) - tw, y + u.px(8), anchor="nw", image=rounded(tw, u.px(19), u.px(9), "#1d3a28", bg))
+                c.create_image(w - u.px(26) - tw, y + u.px(8), anchor="nw", image=rounded(tw, u.px(19), u.px(9), GOOD_BACK, bg))
                 c.create_text(w - u.px(26) - tw / 2, y + u.px(17), text="On goggles", fill=GOOD, font=u.small_bold)
             if f not in self.pictures:
                 self.pictures[f] = None
@@ -348,29 +348,29 @@ def flight_picture(w, h):
         g = k.resize(size)
         return Image.merge("RGB", [g.point([int(a + (b - a) * v / 255) for v in range(256)]) for a, b in zip(top, bottom)])
     img = Image.new("RGB", (w, h))
-    img.paste(fade((w, horizon), (38, 54, 98), (238, 148, 104)), (0, 0))
-    img.paste(fade((w, h - horizon), (62, 74, 62), (22, 30, 28)), (0, horizon))
+    img.paste(fade((w, horizon), (44, 28, 92), (255, 128, 170)), (0, 0))
+    img.paste(fade((w, h - horizon), (34, 78, 88), (14, 28, 44)), (0, horizon))
     glow = Image.new("L", (w // 4, h // 4), 0)
     x, y, r = int(w * .67 / 4), int(horizon / 4 * .93), h // 9
     ImageDraw.Draw(glow).ellipse((x - r, y - r, x + r, y + r), fill=105)
     ImageDraw.Draw(glow).ellipse((x - r // 3, y - r // 3, x + r // 3, y + r // 3), fill=215)
     glow = glow.filter(ImageFilter.GaussianBlur(h // 28)).resize((w, h), Image.BICUBIC)
     glow.paste(0, (0, horizon, w, h))
-    img.paste((255, 222, 170), mask=glow)
+    img.paste((255, 226, 214), mask=glow)
     d = ImageDraw.Draw(img)
     for color, base, points in (
-            ((104, 84, 108), .56, (.48, .43, .47, .39, .45, .42, .49, .45, .50, .44, .47)),
-            ((58, 60, 80), .565, (.53, .50, .54, .51, .47, .53, .55, .52, .54, .50, .53))):
+            ((126, 72, 138), .56, (.48, .43, .47, .39, .45, .42, .49, .45, .50, .44, .47)),
+            ((66, 44, 100), .565, (.53, .50, .54, .51, .47, .53, .55, .52, .54, .50, .53))):
         top = [(w * i / (len(points) - 1), h * p) for i, p in enumerate(points)]
         d.polygon([(0, h * base), *top, (w, h * base)], fill=color)
     for i in range(1, 9):                                 # rows in the field, closer together further away
         yy = horizon + (h - horizon) * (i / 9) ** 2
-        d.line((0, yy, w, yy), fill=(50, 62, 54), width=max(1, i // 3))
+        d.line((0, yy, w, yy), fill=(44, 104, 112), width=max(1, i // 3))
     for i in range(-8, 9):
-        d.line((w / 2 + i * w * .035, horizon, w / 2 + i * w * .32, h), fill=(50, 62, 54), width=1)
+        d.line((w / 2 + i * w * .035, horizon, w / 2 + i * w * .32, h), fill=(44, 104, 112), width=1)
     lights = Image.new("RGB", (w, h))
     ld = ImageDraw.Draw(lights)
-    for cx, size, color in ((.40, .09, (90, 210, 255)), (.69, .24, (255, 120, 70))):
+    for cx, size, color in ((.40, .09, (83, 230, 200)), (.69, .24, (255, 79, 160))):
         s, floor = h * size, horizon + h * size * .42
         ld.rounded_rectangle((w * cx - s * .62, floor - s, w * cx + s * .62, floor), s * .16, outline=color, width=max(2, int(s * .07)))
     halo = lights.resize((w // 3, h // 3)).filter(ImageFilter.GaussianBlur(h // 70)).resize((w, h), Image.BICUBIC)
