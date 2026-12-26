@@ -75,6 +75,11 @@ s = Sim(); g = s.g
 assert g.connect() == {"menu": True, "installed": False, "kept": False, "tripped": False, "font": ""}
 assert g.put(A, LIST[0].name) is False and s.ui == "font" and g.status()["font"] == LIST[0].name and not g.status()["kept"]
 assert {p.name: p.read_text() for p in (s.t/"data/dji/analog").iterdir()} == SRC; s.boot(); assert s.ui == "menu"; print("ok  put: runs with the font, a restart ends it")
+late = ["Firmware version could not be confirmed"]*3; yes = analog.check_device_compatibility
+analog.check_device_compatibility = lambda *a, **k: types.SimpleNamespace(ok=not late, reason=late.pop() if late else "")
+assert g.connect() and not late; late = ["Unsupported firmware"]*3; assert "Unsupported" in stops(g.connect) and len(late) == 2
+late = ["Firmware version could not be confirmed"]*99; assert "confirmed" in stops(g.connect) and len(late) == 99-G.STARTING-1
+analog.check_device_compatibility = yes; print("ok  connect: waits for goggles that are still starting, not for the wrong ones")
 g.put(A, "x"); g.keep(); assert g.status()["kept"]
 for p in G.SCRIPTS: s.boot(p); assert s.ui == "font"; assert subprocess.run(["sh", "-n", s.tr(p)]).returncode == 0
 print("ok  keep: both start scripts load it, and still parse")

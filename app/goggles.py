@@ -26,6 +26,7 @@ NEW = (f'n3fp=/vendor/mod_n3_menu.so; [ ! -f {V} ] || n3fp="$n3fp:{V}"; '
        'LD_PRELOAD="$n3fp" /system/bin/dji_glasses')
 
 WAIT = 1.0
+STARTING = 20                                          # tries, 2 s apart, while the goggles start
 
 
 class Stop(Exception):
@@ -124,7 +125,13 @@ class Goggles:
     def connect(self):
         ok, msg = self.ctl._ensure_adb()
         need(ok, msg)
-        compat = analog.check_device_compatibility(self.dev, allow_unknown_firmware=False)
+        for left in range(STARTING, -1, -1):             # goggles that are still starting can't name their firmware yet
+            compat = analog.check_device_compatibility(self.dev, allow_unknown_firmware=False)
+            if compat.ok or "Unsupported" in compat.reason or not left:
+                break
+            if left == STARTING:
+                self.say("Waiting for the goggles to finish starting...")
+            time.sleep(2 * WAIT)
         need(compat.ok, compat.reason)
         return self.status()
 
