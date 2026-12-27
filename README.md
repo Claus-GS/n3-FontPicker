@@ -2,6 +2,10 @@
 
 A Windows app that shows the Betaflight (and INAV) OSD of a DJI digital drone (O3, O4) in a font of your choice.
 
+[![A flight with the Betaflight font in the OSD, recorded in the goggles](docs/flight.webp)](docs/flight.mp4)
+
+*The "Betaflight" font with a DJI O4, recorded in the goggles. [Video in full quality](docs/flight.mp4)*
+
 ![The app](docs/app.png)
 
 **It changes files on your goggles, and it is new. Use it at your own risk.** It is not made or approved by DJI, Betaflight,
