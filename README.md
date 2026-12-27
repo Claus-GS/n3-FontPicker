@@ -12,8 +12,9 @@ OpenN3Display or tinkerglass.
 - Tried on one pair of goggles so far: the font went on, DJI's menus and the Analog menu kept working, and restoring worked.
 
 ## Use
-1. Install Python 3.12, and unpack the OpenN3Display v0.6.2 portable. Close OpenN3Display.
-2. Open `N3 Font.cmd`. The first time it asks for the OpenN3Display folder and sets itself up.
+1. Install [Python 3.12](https://www.python.org/downloads/release/python-31210/), and unpack the OpenN3Display v0.6.2 portable. Close OpenN3Display.
+2. [Download N3 Font](https://github.com/Claus-GS/n3-FontPicker/archive/refs/heads/main.zip), unpack it, open `N3 Font.cmd`.
+   The first time it asks for the OpenN3Display folder and sets itself up.
 3. Turn the goggles on with a well charged battery, plug them in by USB, press **Connect goggles**.
 4. Pick a font (60 included, plus the ones on your PC), or **Import a font** (.ttf, .otf, Betaflight .mcm, HD font .png).
 5. **Put on goggles**. The first time, the app reads the goggles' software and changes nothing if the font doesn't fit it.
